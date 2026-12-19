@@ -1,6 +1,29 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { visualAssets } from '@/data/assets';
 import { siteContent, type MessageChoice } from '@/data/content';
+import { playReactionSound } from '@/lib/reactionSounds';
+
+interface ReactionPopup {
+  id: number;
+  choice: MessageChoice;
+  image: string;
+  leftPct: number;
+  topPct: number;
+  rotationDeg: number;
+}
+
+const REACTION_DURATION_MS = 750;
+
+function getReactionImage(choice: MessageChoice): string | undefined {
+  switch (choice) {
+    case 'No':
+      return visualAssets.reactionNo;
+    case 'Tal vez':
+      return visualAssets.reactionMaybe;
+    case 'Sí':
+      return visualAssets.reactionYes;
+  }
+}
 
 /**
  * 05 · Escena final: respuesta interactiva (#77:27 y #81:2)
@@ -16,13 +39,62 @@ export function MessageSection() {
   const [selectedChoice, setSelectedChoice] = useState<MessageChoice | null>(
     null,
   );
+  const [popups, setPopups] = useState<ReactionPopup[]>([]);
+  const [shakeKey, setShakeKey] = useState<{ option: MessageChoice; tick: number } | null>(
+    null,
+  );
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const popupIdRef = useRef(0);
+  const timeoutsRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = timeoutsRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.length = 0;
+    };
+  }, []);
 
   const selectedIndex = selectedChoice ? options.indexOf(selectedChoice) : -1;
 
-  const selectAndFocus = (index: number) => {
+  const triggerChoice = (option: MessageChoice) => {
+    // Solo "Sí" queda marcado; "No" y "Tal vez" vibran como error y no se marcan
+    if (option === 'Sí') {
+      setSelectedChoice('Sí');
+    } else {
+      setShakeKey((prev) => ({ option, tick: (prev?.tick ?? 0) + 1 }));
+      try {
+        navigator.vibrate?.([40, 30, 40]);
+      } catch {
+        // Ignorar si el navegador no soporta vibración
+      }
+    }
+
+    playReactionSound(option);
+
+    const image = getReactionImage(option);
+    if (!image) return;
+
+    popupIdRef.current += 1;
+    const id = popupIdRef.current;
+    const leftPct = 14 + Math.random() * 72;
+    const topPct = 16 + Math.random() * 64;
+    const rotationDeg = Math.round((Math.random() - 0.5) * 26);
+
+    setPopups((prev) => [
+      ...prev,
+      { id, choice: option, image, leftPct, topPct, rotationDeg },
+    ]);
+
+    const timerId = window.setTimeout(() => {
+      setPopups((prev) => prev.filter((item) => item.id !== id));
+      timeoutsRef.current = timeoutsRef.current.filter((t) => t !== timerId);
+    }, REACTION_DURATION_MS);
+    timeoutsRef.current.push(timerId);
+  };
+
+  const focusOption = (index: number) => {
     const normalized = (index + options.length) % options.length;
-    setSelectedChoice(options[normalized]);
     buttonRefs.current[normalized]?.focus();
   };
 
@@ -34,25 +106,25 @@ export function MessageSection() {
       case 'ArrowDown':
       case 'ArrowRight':
         event.preventDefault();
-        selectAndFocus(index + 1);
+        focusOption(index + 1);
         break;
       case 'ArrowUp':
       case 'ArrowLeft':
         event.preventDefault();
-        selectAndFocus(index - 1);
+        focusOption(index - 1);
         break;
       case 'Home':
         event.preventDefault();
-        selectAndFocus(0);
+        focusOption(0);
         break;
       case 'End':
         event.preventDefault();
-        selectAndFocus(options.length - 1);
+        focusOption(options.length - 1);
         break;
       case ' ':
       case 'Enter':
         event.preventDefault();
-        setSelectedChoice(options[index]);
+        triggerChoice(options[index]);
         break;
       default:
         break;
@@ -80,19 +152,19 @@ export function MessageSection() {
       <div className="relative z-20 flex min-h-[100svh] w-full flex-col justify-end pt-20 sm:pt-28 md:min-h-0 lg:pt-[150px]">
         {/* Fila del globo alineada a la retícula central */}
         <div className="mx-auto w-full max-w-[1440px] px-6 lg:px-0">
-          <div className="relative z-20 mb-14 w-full max-w-[718px] sm:mb-16 lg:ml-[21.39%] lg:w-[49.86%]">
-            <div className="flex min-h-[200px] flex-col justify-between rounded-[32px] bg-[#D9FDD3] px-7 pt-8 pb-6 sm:min-h-[260px] sm:rounded-[36px] sm:px-[48px] sm:pt-[48px] sm:pb-[34px] xl:h-[296px]">
-              <p className="font-sans text-[23px] leading-[1.33] font-normal text-[#111B21] sm:text-[34px] xl:text-[43px] xl:leading-[57px]">
+          <div className="relative z-20 mx-auto mb-10 w-full max-w-[540px] sm:mb-12 lg:mx-0 lg:ml-[28%] lg:w-[38%]">
+            <div className="flex flex-col justify-between rounded-[24px] bg-[#D9FDD3] px-5 pt-5 pb-4 sm:rounded-[28px] sm:px-7 sm:pt-6 sm:pb-5">
+              <p className="font-sans text-[17px] leading-[1.38] font-normal text-[#111B21] sm:text-[21px] sm:leading-[1.38] xl:text-[24px] xl:leading-[1.36]">
                 {siteContent.messageScene.lines.map((line, index) => (
-                  <span key={index} className="block">
+                  <span key={index} className={index > 0 ? 'mt-2 block' : 'block'}>
                     {line}
                   </span>
                 ))}
               </p>
 
               {/* Hora "21:00" y doble check azul de WhatsApp */}
-              <div className="mt-5 flex items-center justify-end gap-2 sm:gap-[10px]">
-                <span className="font-sans text-[18px] leading-none text-[#465C57] sm:text-[25px] xl:text-[27px]">
+              <div className="mt-3 flex items-center justify-end gap-1.5 sm:gap-2">
+                <span className="font-sans text-[13px] leading-none text-[#465C57] sm:text-[15px] xl:text-[16px]">
                   {siteContent.messageScene.timestamp}
                 </span>
                 <svg
@@ -101,7 +173,7 @@ export function MessageSection() {
                   viewBox="0 0 34 19"
                   fill="none"
                   aria-label="Leído"
-                  className="h-4 w-7 sm:h-[18px] sm:w-[33px]"
+                  className="h-3 w-5 sm:h-3.5 sm:w-6"
                 >
                   <path
                     d="M2 10.2L7.8 16L20.2 2.5"
@@ -126,7 +198,7 @@ export function MessageSection() {
               viewBox="0 0 96 62"
               fill="none"
               aria-hidden="true"
-              className="pointer-events-none absolute right-9 -bottom-[44px] h-[46px] w-[74px] sm:right-[46px] sm:-bottom-[56px] sm:h-[58px] sm:w-[92px]"
+              className="pointer-events-none absolute right-7 -bottom-[30px] h-[32px] w-[50px] sm:right-9 sm:-bottom-[36px] sm:h-[38px] sm:w-[60px]"
             >
               <path
                 d="M0 0L82 59C84.5 60.8 87.5 58.6 86.8 55.6L74 0H0Z"
@@ -149,20 +221,24 @@ export function MessageSection() {
             )}
           </div>
 
-          {/* Mobile: bloque #8C5F27 llenando hasta 100svh con respuestas centradas · Tablet/Desktop: overlay flotante */}
-          <div className="flex w-full flex-1 items-center justify-center bg-[#8C5F27] px-4 py-8 md:pointer-events-none md:absolute md:inset-0 md:mx-auto md:block md:max-w-[1440px] md:bg-transparent md:p-0">
+          {/* Mobile: bloque #8C5F27 con pb-28 para librar la cápsula de playlist · Tablet/Desktop: overlay flotante */}
+          <div className="flex w-full flex-1 items-center justify-center bg-[#8C5F27] px-4 pt-6 pb-28 md:pointer-events-none md:absolute md:inset-0 md:mx-auto md:block md:max-w-[1440px] md:bg-transparent md:p-0">
             <div
               role="radiogroup"
               aria-label="Responder al mensaje"
-              className="pointer-events-auto relative z-20 w-[196px] rounded-[14px] border border-[#E6D4A6] bg-[#F9F0D9] px-4 py-2 shadow-[0_4px_18px_rgba(31,26,15,0.08)] md:absolute md:right-[6%] md:bottom-[26%] md:w-[294px] md:rounded-[20px] md:px-[24px] md:py-[14px] lg:right-auto lg:bottom-[42%] lg:left-[65.55%]"
+              className="pointer-events-auto relative z-20 w-full rounded-[14px] border border-[#E6D4A6] bg-[#F9F0D9] px-4 py-2 shadow-[0_4px_18px_rgba(31,26,15,0.08)] md:absolute md:right-[6%] md:bottom-[26%] md:w-[294px] md:rounded-[20px] md:px-[24px] md:py-[14px] lg:right-auto lg:bottom-[42%] lg:left-[65.55%]"
             >
               {options.map((option, index) => {
-                const isSelected = selectedChoice === option;
+                const isSelected = option === 'Sí' && selectedChoice === 'Sí';
+                const isShaking = shakeKey?.option === option;
                 const isTabStop =
                   selectedIndex === -1 ? index === 0 : index === selectedIndex;
 
                 return (
-                  <div key={option}>
+                  <div
+                    key={isShaking ? `${option}-${shakeKey.tick}` : option}
+                    className={isShaking ? 'option-shake' : undefined}
+                  >
                     {index > 0 && (
                       <div
                         className="h-px w-full bg-[#E6D4A6]"
@@ -177,7 +253,7 @@ export function MessageSection() {
                       role="radio"
                       aria-checked={isSelected}
                       tabIndex={isTabStop ? 0 : -1}
-                      onClick={() => setSelectedChoice(option)}
+                      onClick={() => triggerChoice(option)}
                       onKeyDown={(event) => handleRadioKeyDown(event, index)}
                       className="group flex h-[36px] w-full cursor-pointer items-center gap-2.5 rounded-md text-left transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#33291F] md:h-[54px] md:gap-[16px]"
                     >
@@ -221,6 +297,24 @@ export function MessageSection() {
           </div>
         </div>
       </div>
+
+      {/* Popups aleatorios de reacción (.75s en pantalla, múltiples en paralelo) */}
+      {popups.map((popup) => (
+        <img
+          key={popup.id}
+          src={popup.image}
+          alt=""
+          aria-hidden="true"
+          className="reaction-popup pointer-events-none fixed z-[80] h-32 w-32 rounded-2xl border-2 border-white/80 object-cover shadow-[0_14px_38px_rgba(0,0,0,0.34)] select-none sm:h-40 sm:w-40"
+          style={
+            {
+              left: `${popup.leftPct}%`,
+              top: `${popup.topPct}%`,
+              '--rx-rot': `${popup.rotationDeg}deg`,
+            } as CSSProperties
+          }
+        />
+      ))}
     </section>
   );
 }

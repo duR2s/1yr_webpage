@@ -151,6 +151,52 @@ html {
   }
 }
 
+@keyframes reaction-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55) rotate(var(--rx-rot, 0deg));
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06) rotate(var(--rx-rot, 0deg));
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(var(--rx-rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.88) rotate(var(--rx-rot, 0deg));
+  }
+}
+
+.reaction-popup {
+  animation: reaction-pop 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes option-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.option-shake {
+  animation: option-shake 360ms ease-in-out;
+}
+
 .bg-letter-sky {
   background-color: #4196d3;
 }

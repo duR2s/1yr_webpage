@@ -65,9 +65,14 @@ function normalizeTransform(raw: unknown): PhotoTransform | undefined {
   };
 }
 
+function extractPasscode(request: Request, fallback?: unknown): string {
+  const header = request.headers.get('x-gallery-passcode');
+  if (header && header.trim()) return header.trim();
+  return String(fallback ?? '').trim();
+}
+
 function checkPasscode(provided: string): Response | null {
-  const requiredPasscode = process.env.GALLERY_PASSCODE;
-  if (!requiredPasscode) return null;
+  const requiredPasscode = process.env.GALLERY_PASSCODE ?? '2025-12-18';
   if (provided.trim() !== requiredPasscode) {
     return Response.json(
       { error: 'Clave incorrecta', requiresPasscode: true },
@@ -114,7 +119,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   try {
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
       return Response.json(
@@ -122,6 +127,9 @@ export async function GET(): Promise<Response> {
         { status: 500 },
       );
     }
+
+    const authError = checkPasscode(extractPasscode(request));
+    if (authError) return authError;
 
     const memories = await readMemoriesIndex();
     return Response.json(
@@ -147,7 +155,7 @@ export async function POST(request: Request): Promise<Response> {
 
     const formData = await request.formData();
 
-    const authError = checkPasscode(String(formData.get('passcode') ?? ''));
+    const authError = checkPasscode(extractPasscode(request, formData.get('passcode')));
     if (authError) return authError;
 
     const rawFile = formData.get('file');
@@ -281,7 +289,7 @@ export async function PATCH(request: Request): Promise<Response> {
       transform = normalizeTransform(body.transform);
     }
 
-    const authError = checkPasscode(passcode);
+    const authError = checkPasscode(extractPasscode(request, passcode));
     if (authError) return authError;
 
     if (!id) {
@@ -377,7 +385,7 @@ export async function DELETE(request: Request): Promise<Response> {
       passcode?: unknown;
     };
 
-    const authError = checkPasscode(String(body.passcode ?? ''));
+    const authError = checkPasscode(extractPasscode(request, body.passcode));
     if (authError) return authError;
 
     const id = String(body.id ?? '').trim();

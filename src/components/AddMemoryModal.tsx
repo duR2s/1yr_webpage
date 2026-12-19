@@ -22,6 +22,7 @@ import {
   FramedMemoryArtwork,
   GALLERY_FRAME_OPTIONS,
 } from '@/components/GalleryFrameArtwork';
+import { getCachedPasscode, setCachedPasscode } from '@/lib/galleryAuth';
 
 export const LOCAL_MEMORIES_STORAGE_KEY = 'gallery_local_memories_v1';
 
@@ -319,6 +320,7 @@ export function AddMemoryModal({
           return;
         }
 
+        const effectivePasscode = passcode.trim() || getCachedPasscode();
         let response: Response;
         if (converted) {
           const formData = new FormData();
@@ -328,24 +330,32 @@ export function AddMemoryModal({
           formData.append('description', cleanDescription);
           formData.append('frame', frame);
           formData.append('transform', JSON.stringify(photoTransform));
-          if (passcode.trim()) {
-            formData.append('passcode', passcode.trim());
+          if (effectivePasscode) {
+            formData.append('passcode', effectivePasscode);
           }
           response = await fetch('/api/memories', {
             method: 'PATCH',
+            headers: effectivePasscode
+              ? { 'x-gallery-passcode': effectivePasscode }
+              : undefined,
             body: formData,
           });
         } else {
           response = await fetch('/api/memories', {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(effectivePasscode
+                ? { 'x-gallery-passcode': effectivePasscode }
+                : {}),
+            },
             body: JSON.stringify({
               id: editingMemory.id,
               title: cleanTitle,
               description: cleanDescription,
               frame,
               transform: photoTransform,
-              ...(passcode.trim() ? { passcode: passcode.trim() } : {}),
+              ...(effectivePasscode ? { passcode: effectivePasscode } : {}),
             }),
           });
         }
@@ -386,6 +396,9 @@ export function AddMemoryModal({
           return;
         }
 
+        if (passcode.trim()) {
+          setCachedPasscode(effectivePasscode);
+        }
         resetForm();
         onUpdated?.(payload.memory, 'blob');
         return;
@@ -396,18 +409,22 @@ export function AddMemoryModal({
         return;
       }
 
+      const effectivePasscode = passcode.trim() || getCachedPasscode();
       const formData = new FormData();
       formData.append('file', converted.file);
       formData.append('title', cleanTitle);
       formData.append('description', cleanDescription);
       formData.append('frame', frame);
       formData.append('transform', JSON.stringify(photoTransform));
-      if (passcode.trim()) {
-        formData.append('passcode', passcode.trim());
+      if (effectivePasscode) {
+        formData.append('passcode', effectivePasscode);
       }
 
       const response = await fetch('/api/memories', {
         method: 'POST',
+        headers: effectivePasscode
+          ? { 'x-gallery-passcode': effectivePasscode }
+          : undefined,
         body: formData,
       });
 
@@ -436,6 +453,9 @@ export function AddMemoryModal({
         return;
       }
 
+      if (passcode.trim()) {
+        setCachedPasscode(effectivePasscode);
+      }
       const savedMemory = payload.memory;
       resetForm();
       onCreated(savedMemory, 'blob');
@@ -464,12 +484,18 @@ export function AddMemoryModal({
         return;
       }
 
+      const effectivePasscode = passcode.trim() || getCachedPasscode();
       const response = await fetch('/api/memories', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(effectivePasscode
+            ? { 'x-gallery-passcode': effectivePasscode }
+            : {}),
+        },
         body: JSON.stringify({
           id: editingMemory.id,
-          ...(passcode.trim() ? { passcode: passcode.trim() } : {}),
+          ...(effectivePasscode ? { passcode: effectivePasscode } : {}),
         }),
       });
 
@@ -499,6 +525,9 @@ export function AddMemoryModal({
         return;
       }
 
+      if (passcode.trim()) {
+        setCachedPasscode(effectivePasscode);
+      }
       resetForm();
       onDeleted?.(editingMemory.id, 'blob');
     } catch (err) {

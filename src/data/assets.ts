@@ -24,6 +24,7 @@ function findAsset(...candidates: string[]): string | undefined {
 export const visualAssets = {
   /** Cielo azul con nubes (Portada + fondo superior de Contador) */
   skyClouds: findAsset(
+    'fondo_nubes.webp',
     'cielo',
     'gemini_generated_image_71d774362db16e66.jpeg',
   ),
@@ -70,4 +71,8 @@ export const visualAssets = {
   seatedManHill: findAsset('hombre_sentado.webp', 'hombre_sentado'),
   /** Carátula opcional de la playlist en src/assets/images/ */
   playlistCover: findAsset('playlist_cover', 'caratula', 'portada_playlist'),
+  /** Imágenes de reacción de la escena final (src/assets/images/reactions/) */
+  reactionNo: findAsset('reaction_no.webp'),
+  reactionMaybe: findAsset('reaction_tal_vez.webp'),
+  reactionYes: findAsset('reaction_si.webp'),
 } as const;

@@ -95,7 +95,13 @@ function parseTrackAndArtist(
  * - Nombre de la canción actual y del artista.
  * - Controles básicos: Atrás · Play/Pausa · Adelantar.
  */
-export function SoundtrackDrawer({ isHidden = false }: { isHidden?: boolean } = {}) {
+export function SoundtrackDrawer({
+  isHidden = false,
+  autoPlay = false,
+}: {
+  isHidden?: boolean;
+  autoPlay?: boolean;
+} = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -118,6 +124,7 @@ export function SoundtrackDrawer({ isHidden = false }: { isHidden?: boolean } = 
 
   const embedHostRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyEmbedController | null>(null);
+  const autoPlayedRef = useRef(false);
   const trackCacheRef = useRef<Map<string, TrackInfo>>(new Map());
 
   // 1. Obtener carátula de la playlist vía oEmbed
@@ -251,6 +258,16 @@ export function SoundtrackDrawer({ isHidden = false }: { isHidden?: boolean } = 
       controllerRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!autoPlay || !isReady || autoPlayedRef.current) return;
+    autoPlayedRef.current = true;
+    try {
+      controllerRef.current?.play();
+    } catch {
+      // Algunos navegadores bloquean el autoplay en iframes de terceros
+    }
+  }, [autoPlay, isReady]);
 
   const handleTogglePlay = () => {
     const ctrl = controllerRef.current;

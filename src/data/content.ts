@@ -73,7 +73,10 @@ export const siteContent = {
   },
 
   messageScene: {
-    lines: ['¿Nos vemos esta noche?', 'Tengo algo que contarte.'],
+    lines: [
+      'Perdón por tardar tanto, era más dificil de lo que creía o yo menos listo',
+      '¿Me puedes perdonar, por favor?',
+    ],
     timestamp: '21:00',
     options: ['Sí', 'No', 'Tal vez'] as readonly MessageChoice[],
   },

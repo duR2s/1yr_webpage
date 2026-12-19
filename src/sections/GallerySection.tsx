@@ -15,6 +15,7 @@ import {
   AddMemoryModal,
   LOCAL_MEMORIES_STORAGE_KEY,
 } from '@/components/AddMemoryModal';
+import { getCachedPasscode } from '@/lib/galleryAuth';
 
 function getCircularOffset(index: number, active: number, total: number): number {
   let diff = (index - active + total) % total;
@@ -48,8 +49,10 @@ interface ExitingGhostState {
  *   texto descriptivo se vean completos de un solo vistazo.
  */
 export function GallerySection({
+  passcode = '',
   onExpandedChange,
 }: {
+  passcode?: string;
   onExpandedChange?: (expanded: boolean) => void;
 } = {}) {
   const [uploadedMemories, setUploadedMemories] = useState<GalleryMemory[]>([]);
@@ -75,10 +78,16 @@ export function GallerySection({
 
     const loadPersisted = async () => {
       try {
-        const response = await fetch('/api/memories', { cache: 'no-store' });
+        const activePasscode = passcode || getCachedPasscode();
+        const response = await fetch('/api/memories', {
+          cache: 'no-store',
+          headers: activePasscode
+            ? { 'x-gallery-passcode': activePasscode }
+            : undefined,
+        });
         const contentType = response.headers.get('content-type') ?? '';
         if (!response.ok || !contentType.includes('application/json')) {
-          if (!cancelled) {
+          if (!cancelled && response.status !== 401) {
             const local = readLocalMemories();
             if (local.length > 0) {
               prevOffsetsRef.current = null;
@@ -110,7 +119,7 @@ export function GallerySection({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [passcode]);
 
   useEffect(() => {
     if (!saveNotice) return;
