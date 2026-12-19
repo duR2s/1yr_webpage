@@ -1,0 +1,319 @@
+@import "tailwindcss";
+
+/*
+ * Design System · "Una noche nuestra" (extraído de Figma #65:2 y #58:2)
+ */
+@theme {
+  /* Tipografías */
+  --font-script: "Pinyon Script", cursive;
+  --font-titling: "Castoro Titling", Georgia, serif;
+  --font-numeral: "Junge", Georgia, serif;
+  --font-literary: "Bentham", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Paleta cromática */
+  --color-sky-top: #4196d3;
+  --color-sky-bottom: #96b5d2;
+  --color-ivory-bright: #fefce8;
+  --color-ivory-warm: #fff9e8;
+  --color-paper-bg: #f9f0d9;
+  --color-paper-border: #e6d4a6;
+  --color-ink-sepia: #33291f;
+  --color-ink-gallery: #1a1714;
+  --color-accent-terracotta: #a23e2b;
+
+  /* WhatsApp escena final */
+  --color-whatsapp-bubble: #d9fdd3;
+  --color-whatsapp-ink: #111b21;
+  --color-whatsapp-meta: #465c57;
+  --color-whatsapp-check: #00699c;
+
+  /* Cajón flotante de banda sonora */
+  --color-player-forest: #27362d;
+  --color-player-surface: #354539;
+  --color-player-cream: #f4eddb;
+  --color-player-border: #6c7564;
+}
+
+html {
+  background-color: var(--color-sky-top);
+  color: var(--color-ink-sepia);
+  font-family: var(--font-literary);
+}
+
+/* Utilidades de superficies fieles a Figma #65:2 y referencia ovalada del contador */
+.glass-counter-card {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 74, 58, 0.62) 0%,
+    rgba(22, 54, 43, 0.56) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 18px 44px rgba(10, 28, 20, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-counter-capsule {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 42, 33, 0.56) 0%,
+    rgba(14, 34, 28, 0.42) 100%
+  );
+  border: 1px solid rgba(255, 249, 232, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.liquid-glass-capsule {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(24, 34, 44, 0.32) 55%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    0 12px 34px rgba(10, 20, 32, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.paper-sheet {
+  background-color: var(--color-paper-bg);
+  border: 1px solid var(--color-paper-border);
+  box-shadow: 0 10px 28px 0 rgba(23, 59, 82, 0.18);
+}
+
+@property --letter-glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes letter-border-orbit {
+  from {
+    --letter-glow-angle: 0deg;
+  }
+  to {
+    --letter-glow-angle: 360deg;
+  }
+}
+
+.letter-card-glow-halo {
+  border: 1.5px solid rgba(255, 232, 168, 0.95);
+  box-shadow:
+    0 0 24px 5px rgba(255, 212, 122, 0.78),
+    0 0 56px 14px rgba(255, 178, 68, 0.48),
+    0 0 96px 22px rgba(255, 152, 48, 0.24),
+    inset 0 0 22px 2px rgba(255, 230, 164, 0.5);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.letter-card-glow-ring {
+  padding: 3px;
+  background: conic-gradient(
+    from var(--letter-glow-angle),
+    rgba(255, 226, 158, 0.35) 0deg,
+    rgba(255, 252, 232, 1) 32deg,
+    rgba(255, 192, 86, 0.9) 68deg,
+    rgba(255, 226, 158, 0.3) 128deg,
+    rgba(255, 248, 214, 1) 212deg,
+    rgba(255, 186, 76, 0.85) 248deg,
+    rgba(255, 226, 158, 0.35) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 8px rgba(255, 220, 140, 0.75));
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  animation: letter-border-orbit 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-card-glow-ring {
+    animation: none;
+  }
+}
+
+.bg-letter-sky {
+  background-color: #4196d3;
+}
+
+.bg-gallery-studio {
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #a4a4a4 100%);
+}
+
+.bg-cloud-mist-fixed {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.9) 24%,
+    #ffffff 38%,
+    #ffffff 62%,
+    rgba(255, 255, 255, 0.82) 76%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/*
+ * Portada: contenedor de 10 columnas interiores (columnas 2 a 11; 1 y 12 libres).
+ * container-type: inline-size permite escalar "Tuyo" (1024px) y El Beso (238×672px)
+ * exactamente en proporción a esas 10 columnas mediante unidades cqw.
+ */
+.hero-ten-col-stage {
+  container-type: inline-size;
+}
+
+/* Máscara de la arboleda del contador: circular en mobile y ovalada en tablet/desktop */
+.counter-grove-mask {
+  -webkit-mask-image: radial-gradient(
+    circle closest-side at 50% 50%,
+    #000 66%,
+    rgba(0, 0, 0, 0.68) 82%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle closest-side at 50% 50%,
+    #000 66%,
+    rgba(0, 0, 0, 0.68) 82%,
+    transparent 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .counter-grove-mask {
+    -webkit-mask-image: radial-gradient(
+      ellipse 50% 49% at 50% 50%,
+      #000 66%,
+      rgba(0, 0, 0, 0.68) 82%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 50% 49% at 50% 50%,
+      #000 66%,
+      rgba(0, 0, 0, 0.68) 82%,
+      transparent 100%
+    );
+  }
+}
+
+/* Título "Tuyo" en blanco translúcido neutro (interior quieto) */
+.hero-script-title {
+  font-family: "Pinyon Script", cursive;
+  font-style: normal;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.22);
+  text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  margin: 0;
+  white-space: nowrap;
+  flex: none;
+  order: 0;
+  flex-grow: 0;
+}
+
+/* Capa de destello solar que recorre únicamente las caras superiores de los bordes */
+.sun-rim-sweep {
+  -webkit-mask-image: var(--sun-mask);
+  mask-image: var(--sun-mask);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: var(--sun-pos, 100%) 50%;
+  mask-position: var(--sun-pos, 100%) 50%;
+  transition: opacity 380ms ease;
+}
+
+.sun-rim-constant {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+
+/* Las dos alas inician cerradas (sin offset) para que GSAP controle la apertura sin saltos previos */
+.letter-wing-left,
+.letter-wing-right {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-wing-left {
+    transform: translate3d(-52%, 0, 0);
+  }
+
+  .letter-wing-right {
+    transform: translate3d(52%, 0, 0);
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  .letter-wing-left {
+    transform: translate3d(-221px, 260px, 0);
+  }
+
+  .letter-wing-right {
+    transform: translate3d(221px, 260px, 0);
+  }
+}
+
+/* Animación editorial de cambio de dígito en el contador */
+@keyframes counter-digit-in {
+  from {
+    opacity: 0;
+    transform: translateY(38%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}
+
+@keyframes counter-digit-out {
+  from {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-38%);
+  }
+}
+
+.counter-digit-enter {
+  animation: counter-digit-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.counter-digit-exit {
+  animation: counter-digit-out 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .counter-digit-enter,
+  .counter-digit-exit {
+    animation: none;
+  }
+
+  .sun-rim-sweep {
+    opacity: 0;
+  }
+}

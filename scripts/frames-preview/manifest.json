@@ -1,0 +1,179 @@
+[
+  {
+    "source": "10. Pinterest pin.png",
+    "output": "10__Pinterest_pin.webp",
+    "width": 1000,
+    "height": 844,
+    "size_kb": 111,
+    "opening": {
+      "left": 14.5,
+      "top": 16.5,
+      "width": 71.2,
+      "height": 67.3
+    }
+  },
+  {
+    "source": "11. Pinterest pin.jpg",
+    "output": "11__Pinterest_pin.webp",
+    "width": 732,
+    "height": 1000,
+    "size_kb": 116,
+    "opening": {
+      "left": 15.6,
+      "top": 23.7,
+      "width": 69.7,
+      "height": 57.0
+    }
+  },
+  {
+    "source": "12. Pinterest pin.jpg",
+    "output": "12__Pinterest_pin.webp",
+    "width": 809,
+    "height": 472,
+    "size_kb": 94,
+    "opening": {
+      "left": 13.6,
+      "top": 21.0,
+      "width": 73.1,
+      "height": 57.4
+    }
+  },
+  {
+    "source": "13. frames.png",
+    "output": "13__frames.webp",
+    "width": 620,
+    "height": 751,
+    "size_kb": 126,
+    "opening": {
+      "left": 25.2,
+      "top": 23.0,
+      "width": 49.4,
+      "height": 55.1
+    }
+  },
+  {
+    "source": "14. Pinterest pin.jpg",
+    "output": "14__Pinterest_pin.webp",
+    "width": 631,
+    "height": 425,
+    "size_kb": 32,
+    "opening": {
+      "left": 11.7,
+      "top": 16.5,
+      "width": 76.1,
+      "height": 67.3
+    }
+  },
+  {
+    "source": "15. Pinterest pin.jpg",
+    "output": "15__Pinterest_pin.webp",
+    "width": 1000,
+    "height": 724,
+    "size_kb": 110,
+    "opening": {
+      "left": 50.0,
+      "top": 49.0,
+      "width": 0.0,
+      "height": 4.3
+    }
+  },
+  {
+    "source": "3. Download premium.jpg",
+    "output": "3__Download_premium.webp",
+    "width": 779,
+    "height": 954,
+    "size_kb": 136,
+    "opening": {
+      "left": 23.2,
+      "top": 21.7,
+      "width": 53.5,
+      "height": 55.9
+    }
+  },
+  {
+    "source": "4. Pinterest pin.jpg",
+    "output": "4__Pinterest_pin.webp",
+    "width": 647,
+    "height": 969,
+    "size_kb": 131,
+    "opening": {
+      "left": 18.2,
+      "top": 25.1,
+      "width": 64.6,
+      "height": 53.3
+    }
+  },
+  {
+    "source": "5. Luxury fashion.jpg",
+    "output": "5__Luxury_fashion.webp",
+    "width": 476,
+    "height": 360,
+    "size_kb": 29,
+    "opening": {
+      "left": 8.0,
+      "top": 11.9,
+      "width": 84.2,
+      "height": 76.1
+    }
+  },
+  {
+    "source": "6. Pinterest pin.jpg",
+    "output": "6__Pinterest_pin.webp",
+    "width": 900,
+    "height": 692,
+    "size_kb": 107,
+    "opening": {
+      "left": 50.0,
+      "top": 49.7,
+      "width": 0.0,
+      "height": 0.6
+    }
+  },
+  {
+    "source": "7. Pinterest pin.jpg",
+    "output": "7__Pinterest_pin.webp",
+    "width": 626,
+    "height": 895,
+    "size_kb": 113,
+    "opening": {
+      "left": 41.2,
+      "top": 42.7,
+      "width": 29.9,
+      "height": 22.2
+    }
+  },
+  {
+    "source": "8. Pinterest pin.jpg",
+    "output": "8__Pinterest_pin.webp",
+    "width": 789,
+    "height": 488,
+    "size_kb": 55,
+    "opening": null
+  },
+  {
+    "source": "9. Vintage Butterfly.png",
+    "output": "9__Vintage_Butterfly.webp",
+    "width": 981,
+    "height": 1000,
+    "size_kb": 175,
+    "opening": {
+      "left": 20.6,
+      "top": 20.9,
+      "width": 58.7,
+      "height": 58.4
+    }
+  },
+  {
+    "source": "_ (2).jpeg",
+    "output": "2.webp",
+    "width": 563,
+    "height": 664,
+    "size_kb": 34,
+    "opening": {
+      "left": 15.3,
+      "top": 13.0,
+      "width": 69.3,
+      "height": 73.3
+    }
+  }
+]
